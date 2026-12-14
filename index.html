@@ -1,0 +1,2622 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UiTM 20264 · SOW Hub</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — APPLE LIQUID GLASS (DARK & LIGHT THEMES)
+       ========================================================================== */
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --accent-blue: #3b82f6;
+      --accent-cyan: #06b6d4;
+      --accent-rose: #f43f5e;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-violet: #8b5cf6;
+      --accent-indigo: #6366f1;
+      --accent-teal: #14b8a6;
+      --accent-orange: #f97316;
+      --accent-slate: #94a3b8;
+
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --radius-pill: 999px;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #060914;
+      --text-primary: rgba(255, 255, 255, 0.96);
+      --text-secondary: rgba(235, 240, 255, 0.68);
+      --text-muted: rgba(210, 220, 245, 0.45);
+
+      --glass-bg: rgba(20, 26, 46, 0.54);
+      --glass-bg-elevated: rgba(28, 36, 62, 0.72);
+      --glass-bg-subtle: rgba(255, 255, 255, 0.05);
+      --glass-bg-hover: rgba(255, 255, 255, 0.09);
+
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-border-strong: rgba(255, 255, 255, 0.28);
+      --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.36), inset 0 -1px 1px rgba(255, 255, 255, 0.05);
+      --glass-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.25);
+      --glass-sheen: rgba(255, 255, 255, 0.12);
+
+      --pill-indicator-bg: rgba(255, 255, 255, 0.16);
+      --input-bg: rgba(10, 14, 28, 0.62);
+      --modal-backdrop: rgba(4, 7, 18, 0.72);
+
+      --orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.42) 0%, transparent 70%);
+      --orb-2: radial-gradient(circle, rgba(6, 182, 212, 0.34) 0%, transparent 70%);
+      --orb-3: radial-gradient(circle, rgba(168, 85, 247, 0.35) 0%, transparent 70%);
+      --orb-4: radial-gradient(circle, rgba(244, 63, 94, 0.26) 0%, transparent 70%);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #eef3fb;
+      --text-primary: rgba(15, 23, 42, 0.94);
+      --text-secondary: rgba(30, 41, 59, 0.68);
+      --text-muted: rgba(51, 65, 85, 0.5);
+
+      --glass-bg: rgba(255, 255, 255, 0.62);
+      --glass-bg-elevated: rgba(255, 255, 255, 0.84);
+      --glass-bg-subtle: rgba(15, 23, 42, 0.04);
+      --glass-bg-hover: rgba(255, 255, 255, 0.88);
+
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-border-strong: rgba(255, 255, 255, 0.96);
+      --glass-highlight: inset 0 1px 1.5px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(15, 23, 42, 0.04);
+      --glass-shadow: 0 20px 45px -15px rgba(30, 58, 138, 0.14), 0 4px 14px rgba(15, 23, 42, 0.05);
+      --glass-sheen: rgba(255, 255, 255, 0.65);
+
+      --pill-indicator-bg: rgba(255, 255, 255, 0.92);
+      --input-bg: rgba(255, 255, 255, 0.75);
+      --modal-backdrop: rgba(15, 23, 42, 0.34);
+
+      --orb-1: radial-gradient(circle, rgba(99, 102, 241, 0.3) 0%, transparent 70%);
+      --orb-2: radial-gradient(circle, rgba(6, 182, 212, 0.26) 0%, transparent 70%);
+      --orb-3: radial-gradient(circle, rgba(168, 85, 247, 0.24) 0%, transparent 70%);
+      --orb-4: radial-gradient(circle, rgba(251, 113, 133, 0.24) 0%, transparent 70%);
+    }
+
+    /* ==========================================================================
+       2. BASE & ANIMATED AMBIENT MESH BACKGROUND
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.45s var(--spring), color 0.35s var(--spring);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      will-change: transform;
+      opacity: 0.9;
+    }
+
+    .orb-1 {
+      width: 58vw;
+      height: 58vw;
+      max-width: 760px;
+      max-height: 760px;
+      top: -18%;
+      left: -10%;
+      background: var(--orb-1);
+      animation: drift1 22s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 52vw;
+      height: 52vw;
+      max-width: 680px;
+      max-height: 680px;
+      top: 12%;
+      right: -12%;
+      background: var(--orb-2);
+      animation: drift2 26s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 50vw;
+      height: 50vw;
+      max-width: 640px;
+      max-height: 640px;
+      bottom: -15%;
+      left: 22%;
+      background: var(--orb-3);
+      animation: drift3 24s ease-in-out infinite alternate;
+    }
+
+    .orb-4 {
+      width: 40vw;
+      height: 40vw;
+      max-width: 520px;
+      max-height: 520px;
+      bottom: 10%;
+      right: 15%;
+      background: var(--orb-4);
+      animation: drift4 19s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8%, 10%) scale(1.12); }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(-10%, 12%) scale(0.92); }
+    }
+    @keyframes drift3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(12%, -10%) scale(1.1); }
+    }
+    @keyframes drift4 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-8%, -12%) scale(1.15); }
+    }
+
+    /* ==========================================================================
+       3. LIQUID GLASS SURFACE SYSTEM
+       ========================================================================== */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px) saturate(175%);
+      -webkit-backdrop-filter: blur(24px) saturate(175%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-highlight);
+      border-radius: var(--radius-lg);
+      transition: transform 0.35s var(--spring), background 0.35s var(--spring), border-color 0.35s var(--spring), box-shadow 0.35s var(--spring);
+    }
+
+    .glass-interactive {
+      overflow: hidden;
+    }
+
+    .glass-interactive::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, -200px) var(--mouse-y, -200px),
+        var(--glass-sheen),
+        transparent 55%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glass-interactive:hover::before {
+      opacity: 1;
+    }
+
+    .glass-interactive > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       4. LAYOUT & HEADER DOCK
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 80px;
+    }
+
+    .top-dock {
+      position: sticky;
+      top: 14px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: var(--radius-xl);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.38), inset 0 1px 1px rgba(255,255,255,0.5);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sem-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(99, 102, 241, 0.18);
+      color: #a5b4fc;
+      border: 1px solid rgba(129, 140, 248, 0.3);
+    }
+
+    [data-theme="light"] .sem-badge {
+      background: rgba(99, 102, 241, 0.12);
+      color: #4f46e5;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .dock-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-pill);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-primary);
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s var(--spring-bouncy), background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border-strong);
+      transform: translateY(-1.5px);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #3b82f6);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+      box-shadow: 0 8px 22px -6px rgba(99, 102, 241, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      box-shadow: 0 12px 26px -6px rgba(99, 102, 241, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fb7185;
+    }
+
+    [data-theme="light"] .btn-danger {
+      color: #e11d48;
+    }
+
+    .btn-danger:hover {
+      background: rgba(244, 63, 94, 0.26);
+    }
+
+    .btn-icon {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    /* ==========================================================================
+       5. HERO COUNTDOWN & KPI STATS
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .hero-countdown {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+    }
+
+    [data-theme="light"] .live-pill {
+      color: #059669;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .hero-next-title {
+      font-size: clamp(1.25rem, 2.3vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      margin-top: 4px;
+    }
+
+    .hero-next-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .countdown-boxes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cd-unit {
+      min-width: 74px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      text-align: center;
+    }
+
+    .cd-val {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: block;
+    }
+
+    .cd-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .kpi-card {
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+    }
+
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+      width: 56px;
+      height: 56px;
+    }
+
+    .ring-bg {
+      fill: none;
+      stroke: var(--glass-border);
+      stroke-width: 5;
+    }
+
+    .ring-fg {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 5;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s var(--spring);
+    }
+
+    .ring-text {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       6. SEGMENTED VIEW SWITCHER & SEARCH / FILTER BAR
+       ========================================================================== */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .nav-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-nav {
+      position: relative;
+      display: inline-flex;
+      padding: 5px;
+      border-radius: var(--radius-pill);
+      gap: 4px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+
+    .nav-pill-indicator {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      border-radius: var(--radius-pill);
+      background: var(--pill-indicator-bg);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+      transition: transform 0.45s var(--spring), width 0.45s var(--spring);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+
+    .seg-btn.active {
+      color: var(--text-primary);
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+      max-width: 360px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 16px 11px 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .search-input:focus {
+      border-color: rgba(99, 102, 241, 0.65);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s var(--spring);
+    }
+
+    .filter-pill:hover {
+      background: var(--glass-bg-hover);
+      color: var(--text-primary);
+    }
+
+    .filter-pill.active {
+      background: var(--pill-indicator-bg);
+      color: var(--text-primary);
+      border-color: var(--glass-border-strong);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .color-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. CONTENT VIEWS & ASSESSMENT CARDS
+       ========================================================================== */
+    .view-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .stagger-in {
+      animation: fadeSlideUp 0.45s var(--spring) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.988);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .week-card {
+      padding: 20px 22px;
+    }
+
+    .week-card.is-current-week {
+      border-color: rgba(99, 102, 241, 0.55);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.3), 0 20px 50px -12px rgba(99, 102, 241, 0.35), var(--glass-highlight);
+    }
+
+    .week-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .week-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .week-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .week-range {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+    }
+
+    .current-week-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      color: #fff;
+    }
+
+    .break-banner {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-style: dashed;
+      opacity: 0.9;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--glass-bg-subtle);
+      border: 1px solid transparent;
+      transition: all 0.28s var(--spring);
+    }
+
+    .item-row:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border);
+      transform: translateX(3px);
+    }
+
+    .item-row.completed {
+      opacity: 0.58;
+    }
+
+    .item-row.completed .item-title {
+      text-decoration: line-through;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--glass-border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: #fff;
+      transition: all 0.25s var(--spring-bouncy);
+    }
+
+    .check-btn:hover {
+      border-color: #6366f1;
+      transform: scale(1.08);
+    }
+
+    .check-btn.checked {
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.45);
+      transform: scale(1.04);
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-top-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .course-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+    }
+
+    .cat-pill {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .weight-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .item-notes {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .date-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .countdown-tag {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+    }
+
+    .cd-urgent {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fb7185;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    [data-theme="light"] .cd-urgent { color: #e11d48; }
+
+    .cd-soon {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    [data-theme="light"] .cd-soon { color: #d97706; }
+
+    .cd-normal {
+      background: rgba(6, 182, 212, 0.15);
+      color: #22d3ee;
+      border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+    [data-theme="light"] .cd-normal { color: #0891b2; }
+
+    .cd-past {
+      background: var(--glass-bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--glass-border);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-mini-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .icon-mini-btn:hover {
+      background: var(--glass-bg-hover);
+      border-color: var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .column-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .col-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .course-card {
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .course-card.pending {
+      border-style: dashed;
+    }
+
+    .course-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .course-code-lg {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .course-name {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .course-lecturer {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .weight-bar-track {
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .weight-bar-seg {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.6s var(--spring);
+    }
+
+    .pending-prompt {
+      padding: 22px 16px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--glass-border-strong);
+      background: var(--glass-bg-subtle);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .collapse-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .collapse-body {
+      padding: 0 20px 18px;
+    }
+
+    .empty-state {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       8. MODALS (LIQUID GLASS BLUR-IN)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 620px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(36px) saturate(190%);
+      -webkit-backdrop-filter: blur(36px) saturate(190%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55), var(--glass-highlight);
+      border-radius: var(--radius-xl);
+      padding: 24px 26px;
+      transform: scale(0.93) translateY(16px);
+      transition: transform 0.38s var(--spring);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      background: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-subtle);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 18px;
+    }
+
+    .modal-tab {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .modal-tab.active {
+      background: var(--pill-indicator-bg);
+      color: var(--text-primary);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--glass-border);
+      flex-wrap: wrap;
+    }
+
+    .bulk-row {
+      display: grid;
+      grid-template-columns: 1.5fr 0.9fr 1fr 0.9fr 0.7fr auto;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 12px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-elevated);
+      backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-border-strong);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35), var(--glass-highlight);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      animation: toastIn 0.4s var(--spring) both;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(16px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 14px 12px 70px; }
+      .top-dock { padding: 12px 14px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .bulk-row { grid-template-columns: 1fr 1fr; }
+      .item-row { flex-direction: column; }
+      .item-right { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; padding-left: 34px; }
+      .courses-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <div class="container">
+    <header class="glass top-dock">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            UiTM 20264 · SOW Hub
+            <span class="sem-badge">Sep 2026 – Feb 2027</span>
+          </div>
+          <div class="brand-sub">Interactive Scheme of Work &amp; Exam Tracker</div>
+        </div>
+      </div>
+
+      <div class="dock-actions">
+        <button class="btn btn-primary" id="btnOpenAddItem">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Assessment
+        </button>
+        <button class="btn" id="btnOpenSowModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          Add / Edit SOW
+        </button>
+        <button class="btn btn-icon" id="btnOpenDataModal" title="Export / Import JSON &amp; Reset">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </button>
+        <button class="btn btn-icon" id="btnToggleTheme" title="Toggle Dark / Light Liquid Glass">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="hero-grid">
+      <div class="glass glass-interactive hero-countdown" id="heroCountdownCard">
+        <div class="hero-eyebrow">
+          <span class="live-pill"><span class="live-dot"></span> Next Up</span>
+          <span class="tabular" id="todayDateLabel" style="font-size:0.8rem; color:var(--text-secondary);"></span>
+        </div>
+        <div id="heroNextContent"></div>
+        <div class="countdown-boxes tabular" id="heroCountdownBoxes"></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="glass glass-interactive kpi-card">
+          <div>
+            <div class="kpi-value tabular" id="kpiProgressText">0/0</div>
+            <div class="kpi-label">Completed</div>
+          </div>
+          <div class="ring-wrap">
+            <svg viewBox="0 0 56 56">
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#06b6d4" />
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="28" cy="28" r="22"></circle>
+              <circle class="ring-fg" id="kpiRingCircle" cx="28" cy="28" r="22" stroke-dasharray="138.23" stroke-dashoffset="138.23"></circle>
+            </svg>
+            <div class="ring-text tabular" id="kpiRingPct">0%</div>
+          </div>
+        </div>
+
+        <div class="glass glass-interactive kpi-card">
+          <div>
+            <div class="kpi-value tabular" id="kpiUpcoming">0</div>
+            <div class="kpi-label">Upcoming Items</div>
+          </div>
+          <span style="color:#38bdf8;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+        </div>
+
+        <div class="glass glass-interactive kpi-card">
+          <div>
+            <div class="kpi-value tabular" id="kpiTests">0</div>
+            <div class="kpi-label">Tests &amp; Finals</div>
+          </div>
+          <span style="color:#a78bfa;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </span>
+        </div>
+
+        <div class="glass glass-interactive kpi-card">
+          <div>
+            <div class="kpi-value tabular" id="kpiProjects">0</div>
+            <div class="kpi-label">Projects · <span id="kpiPendingSows">0</span> Pending SOW</div>
+          </div>
+          <span style="color:#fb7185;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-stack">
+      <div class="nav-bar-row">
+        <nav class="glass segmented-nav" id="viewSwitcher" role="tablist">
+          <div class="nav-pill-indicator" id="navPillIndicator"></div>
+          <button class="seg-btn active" data-view="weekly" role="tab">Weekly View</button>
+          <button class="seg-btn" data-view="chronological" role="tab">Closest Due</button>
+          <button class="seg-btn" data-view="split" role="tab">Tests vs. Projects</button>
+          <button class="seg-btn" data-view="courses" role="tab">Courses &amp; SOWs</button>
+        </nav>
+
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" id="searchInput" placeholder="Search course, assessment, week, notes..." />
+        </div>
+      </div>
+
+      <div class="filter-row" id="courseFilterRow"></div>
+      <div class="filter-row" id="categoryFilterRow"></div>
+    </section>
+
+    <main class="view-stage" id="viewStage"></main>
+  </div>
+
+  <!-- MODAL 1: ADD / EDIT ASSESSMENT -->
+  <div class="modal-overlay" id="itemModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="itemModalTitle">Add Assessment</h2>
+        <button class="btn btn-icon" data-close-modal="itemModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="itemId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="itemCourse">Course</label>
+            <select class="form-control" id="itemCourse" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itemCategory">Category</label>
+            <select class="form-control" id="itemCategory" required>
+              <option value="Test">Test</option>
+              <option value="Group Project">Group Project</option>
+              <option value="Practical/Lab">Practical/Lab</option>
+              <option value="Assignment">Assignment</option>
+              <option value="Event">Event</option>
+              <option value="Final Exam">Final Exam</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="itemTitle">Assessment Title</label>
+            <input type="text" class="form-control" id="itemTitle" placeholder="e.g., Common Test (Topics 1–3)" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itemWeek">Week</label>
+            <select class="form-control" id="itemWeek" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itemDate">Due Date (for sorting/countdown)</label>
+            <input type="date" class="form-control" id="itemDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itemDisplayDate">Display Date Label</label>
+            <input type="text" class="form-control" id="itemDisplayDate" placeholder="e.g., 14/12 – 18/12/2026" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="itemWeightage">Weightage</label>
+            <input type="text" class="form-control" id="itemWeightage" placeholder="e.g., 20%" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="itemNotes">Topics / Notes</label>
+            <textarea class="form-control" id="itemNotes" placeholder="Chapters covered, format, room, or submission instructions..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <div id="deleteItemWrap" style="display:none;">
+            <button type="button" class="btn btn-danger" id="btnDeleteItem">Delete</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" class="btn" data-close-modal="itemModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Assessment</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: INSERT NEW SOW / COURSE MANAGER -->
+  <div class="modal-overlay" id="sowModal">
+    <div class="modal-card" style="max-width: 720px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Insert New SOW &amp; Course Manager</h2>
+        <button class="btn btn-icon" data-close-modal="sowModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button type="button" class="modal-tab active" data-sow-tab="course">1. Course Details</button>
+        <button type="button" class="modal-tab" data-sow-tab="bulk">2. Bulk Add SOW Items</button>
+      </div>
+
+      <div id="sowTabCourse">
+        <form id="courseForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label" for="courseSelectExisting">Edit Existing Course or Create New</label>
+              <select class="form-control" id="courseSelectExisting"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="courseCodeInput">Course Code</label>
+              <input type="text" class="form-control" id="courseCodeInput" placeholder="e.g., CTU211" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="courseAccentInput">Accent Color</label>
+              <select class="form-control" id="courseAccentInput">
+                <option value="blue">Blue</option>
+                <option value="cyan">Cyan</option>
+                <option value="rose">Rose / Coral</option>
+                <option value="emerald">Emerald</option>
+                <option value="amber">Amber</option>
+                <option value="violet">Violet</option>
+                <option value="indigo">Indigo</option>
+                <option value="teal">Teal</option>
+                <option value="orange">Orange</option>
+                <option value="slate">Slate</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label" for="courseNameInput">Course Name</label>
+              <input type="text" class="form-control" id="courseNameInput" placeholder="e.g., Sains dan Teknologi dalam Islam" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="courseLecturerInput">Lecturer (Optional)</label>
+              <input type="text" class="form-control" id="courseLecturerInput" placeholder="e.g., Ustaz Ahmad" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="courseStatusInput">SOW Status</label>
+              <select class="form-control" id="courseStatusInput">
+                <option value="active">Active (SOW Added)</option>
+                <option value="pending">Pending SOW Upload</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" data-close-modal="sowModal">Close</button>
+            <button type="submit" class="btn btn-primary">Save Course</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="sowTabBulk" style="display:none;">
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label" for="bulkCourseSelect">Target Course</label>
+          <select class="form-control" id="bulkCourseSelect"></select>
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label class="form-label">Add Multiple SOW Rows</label>
+          <div id="bulkRowsContainer"></div>
+          <button type="button" class="btn" id="btnAddBulkRow" style="align-self:flex-start; margin-top:6px;">+ Add Another Row</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="bulkQuickPaste">Or Quick-Paste Lines (Format: <code>Title | Week 8 | 2026-11-20 | Test | 20% | Notes</code>)</label>
+          <textarea class="form-control" id="bulkQuickPaste" placeholder="Quiz 1 | Week 5 | 2026-10-30 | Test | 10% | Chapter 1-2&#10;Group Assignment | Week 10 | 2026-12-04 | Group Project | 30% | Report + Slides"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn" data-close-modal="sowModal">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnSaveBulkSow">Import SOW Items</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: DATA / BACKUP SYNC -->
+  <div class="modal-overlay" id="dataModal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 class="modal-title">Backup, Sync &amp; Reset</h2>
+        <button class="btn btn-icon" data-close-modal="dataModal" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:16px;">
+        All edits and completed checkboxes are automatically saved in your browser. Export a JSON backup anytime to move your SOW data across devices.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn btn-primary" id="btnExportJson">Download Schedule Backup (.json)</button>
+        <label class="btn" style="cursor:pointer;">
+          Import Schedule Backup (.json)
+          <input type="file" id="importJsonInput" accept=".json" style="display:none;" />
+        </label>
+        <button class="btn btn-danger" id="btnResetDefaults">Reset to Default UiTM 20264 Data</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const STORAGE_KEY = "uitm_sow_hub_20264_v2";
+
+    const ACCENT_HEX = {
+      blue: "#3b82f6",
+      cyan: "#06b6d4",
+      rose: "#f43f5e",
+      emerald: "#10b981",
+      amber: "#f59e0b",
+      violet: "#8b5cf6",
+      indigo: "#6366f1",
+      teal: "#14b8a6",
+      orange: "#f97316",
+      slate: "#94a3b8"
+    };
+
+    const SEMESTER_WEEKS = [
+      { key: "Week 1", label: "Week 1", range: "28/09 – 04/10/2026", start: "2026-09-28", end: "2026-10-04" },
+      { key: "Week 2", label: "Week 2", range: "05/10 – 11/10/2026", start: "2026-10-05", end: "2026-10-11" },
+      { key: "Week 3", label: "Week 3", range: "12/10 – 18/10/2026", start: "2026-10-12", end: "2026-10-18" },
+      { key: "Week 4", label: "Week 4", range: "19/10 – 25/10/2026", start: "2026-10-19", end: "2026-10-25" },
+      { key: "Week 5", label: "Week 5", range: "26/10 – 01/11/2026", start: "2026-10-26", end: "2026-11-01" },
+      { key: "Week 6", label: "Week 6", range: "02/11 – 08/11/2026", start: "2026-11-02", end: "2026-11-08" },
+      { key: "Week 7", label: "Week 7", range: "09/11 – 15/11/2026", start: "2026-11-09", end: "2026-11-15" },
+      { key: "Week 8", label: "Week 8", range: "16/11 – 22/11/2026", start: "2026-11-16", end: "2026-11-22" },
+      { key: "Week 9", label: "Week 9", range: "23/11 – 29/11/2026", start: "2026-11-23", end: "2026-11-29" },
+      { key: "Week 10", label: "Week 10", range: "30/11 – 06/12/2026", start: "2026-11-30", end: "2026-12-06" },
+      { key: "Week 11", label: "Week 11", range: "07/12 – 13/12/2026", start: "2026-12-07", end: "2026-12-13" },
+      { key: "Week 12", label: "Week 12", range: "14/12 – 20/12/2026", start: "2026-12-14", end: "2026-12-20" },
+      { key: "Mid-Term Break", label: "Mid-Term Break", range: "21/12 – 27/12/2026", start: "2026-12-21", end: "2026-12-27", isBreak: true },
+      { key: "Week 13", label: "Week 13", range: "28/12/2026 – 03/01/2027", start: "2026-12-28", end: "2027-01-03" },
+      { key: "Week 14", label: "Week 14", range: "04/01 – 10/01/2027", start: "2027-01-04", end: "2027-01-10" },
+      { key: "Revision Week", label: "Revision / Study Week", range: "11/01 – 17/01/2027", start: "2027-01-11", end: "2027-01-17", isBreak: true },
+      { key: "Final Exam", label: "Final Examinations", range: "18/01 – 07/02/2027", start: "2027-01-18", end: "2027-02-07" }
+    ];
+
+    const DEFAULT_DATA = {
+      courses: [
+        { code: "CSC207", name: "Fundamentals of Operating Systems", lecturer: "", accent: "blue", status: "active" },
+        { code: "CSC248", name: "Fundamentals of Data Structures", lecturer: "", accent: "cyan", status: "active" },
+        { code: "CTU211", name: "Sains dan Teknologi dalam Islam", lecturer: "", accent: "teal", status: "active" },
+        { code: "HGD344", name: "PSA Video Project (Integriti & Anti-Rasuah)", lecturer: "Unit Kesatria & Kokurikulum", accent: "rose", status: "active" },
+        { code: "ICT200", name: "Introduction to Database Management", lecturer: "", accent: "emerald", status: "active" },
+        { code: "ITT270", name: "Digital Electronics", lecturer: "", accent: "orange", status: "active" },
+        { code: "LCC113", name: "English for Communicative Competence III", lecturer: "", accent: "amber", status: "active" },
+        { code: "MAT183", name: "Calculus 1", lecturer: "Nur Fatihah binti Haron", accent: "violet", status: "active" },
+        { code: "MAT210", name: "Discrete Mathematics", lecturer: "Dr. Fairuz binti Shohaimay", accent: "indigo", status: "active" },
+        { code: "Others UiTM !", name: "Miscellaneous / Other UiTM Courses", lecturer: "", accent: "slate", status: "pending" }
+      ],
+      items: [
+        // CSC207
+        { id: "csc207-1", course: "CSC207", title: "Lab 1", week: "Week 2", date: "2026-10-09", displayDate: "Week 2", category: "Practical/Lab", weightage: "20% (total Labs)", notes: "Hand in lab sheets", completed: true },
+        { id: "csc207-2", course: "CSC207", title: "Test 1 (Written - Chapters 1–6)", week: "Week 7", date: "2026-11-13", displayDate: "09/11 – 13/11/2026", category: "Test", weightage: "20%", notes: "Chapters 1–6", completed: true },
+        { id: "csc207-3", course: "CSC207", title: "Group Project Briefing & Final Report Start", week: "Week 7", date: "2026-11-13", displayDate: "09/11 – 13/11/2026", category: "Group Project", weightage: "20%", notes: "Briefing of Group Project & Final Report", completed: false },
+        { id: "csc207-4", course: "CSC207", title: "Lab 2 (Lab 2.1 & Lab 2.2)", week: "Week 12", date: "2026-12-18", displayDate: "Weeks 12–13", category: "Practical/Lab", weightage: "Part of 20% Labs", notes: "Unix Command, VMware, KALI Linux, Ubuntu, File Management", completed: false },
+        { id: "csc207-5", course: "CSC207", title: "Group Project Demo, Presentation & Final Report Submission", week: "Week 13", date: "2027-01-01", displayDate: "Week 13", category: "Group Project", weightage: "20%", notes: "Via Google Meet/F2F (Slide + demo/recorded video)", completed: false },
+        { id: "csc207-6", course: "CSC207", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027 (Weeks 15–17)", category: "Final Exam", weightage: "40%", notes: "Written Final Exam", completed: false },
+
+        // CSC248
+        { id: "csc248-1", course: "CSC248", title: "Practical Test (PLO3)", week: "Week 6", date: "2026-11-06", displayDate: "02/11 – 06/11/2026", category: "Test", weightage: "20%", notes: "Individual, Topic 2 (Sequential List), By Campus", completed: true },
+        { id: "csc248-2", course: "CSC248", title: "Group Project Release (VBE - PLO9)", week: "Week 7", date: "2026-11-13", displayDate: "09/11 – 13/11/2026", category: "Group Project", weightage: "20%", notes: "Group Work, Topics 3 & 4/5", completed: false },
+        { id: "csc248-3", course: "CSC248", title: "Common Test (PLO2)", week: "Week 8", date: "2026-11-18", displayDate: "18/11/2026", category: "Test", weightage: "20%", notes: "Written, Topics 1, 2 & 3", completed: true },
+        { id: "csc248-4", course: "CSC248", title: "Group Project Submission & Presentation (PLO9)", week: "Week 12", date: "2026-12-18", displayDate: "14/12 – 18/12/2026", category: "Group Project", weightage: "20%", notes: "Presentation & Submission", completed: false },
+        { id: "csc248-5", course: "CSC248", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027", category: "Final Exam", weightage: "40%", notes: "Written, Topics 4, 5 & 6", completed: false },
+
+        // CTU211
+        { id: "ctu211-1", course: "CTU211", title: "Final Examination", week: "Week 14", date: "2027-01-08", displayDate: "Week 14 (04/01 – 10/01/2027)", category: "Final Exam", weightage: "Exam", notes: "Scheduled on Week 14 (SOW pending)", completed: false },
+
+        // HGD344
+        { id: "hgd344-1", course: "HGD344", title: "PSA Video Preparation & Shooting Period", week: "Week 8", date: "2026-11-22", displayDate: "07/10 – 22/11/2026", category: "Group Project", weightage: "Video Rubric (100m)", notes: "Group, Max 3 minutes", completed: true },
+        { id: "hgd344-2", course: "HGD344", title: "PSA Trainer Presentation Session", week: "Week 9", date: "2026-11-25", displayDate: "25/11/2026", category: "Event", weightage: "Evaluation", notes: "Pemantauan Prestasi Video & Maklum Balas", completed: true },
+        { id: "hgd344-3", course: "HGD344", title: "PSA Trainer Evaluation Period", week: "Week 9", date: "2026-11-29", displayDate: "26/11 – 29/11/2026", category: "Event", weightage: "Evaluation", notes: "Penilaian Jurulatih", completed: true },
+        { id: "hgd344-4", course: "HGD344", title: "PSA Winner Announcement (In-Class)", week: "Week 10", date: "2026-12-02", displayDate: "30/11 or 02/12/2026", category: "Event", weightage: "Milestone", notes: "Announced in class", completed: true },
+        { id: "hgd344-5", course: "HGD344", title: "PSA Jury Evaluation (Top 2 Videos)", week: "Week 10", date: "2026-12-06", displayDate: "30/11 – 06/12/2026", category: "Event", weightage: "Evaluation", notes: "Top 2 videos per group judged for carnival", completed: true },
+        { id: "hgd344-6", course: "HGD344", title: "Mini Karnival Integriti & Anti-Rasuah 4.0", week: "Week 11", date: "2026-12-12", displayDate: "12/12/2026 (Sat, 8:00 AM – 2:00 PM)", category: "Event", weightage: "Compulsory", notes: "Compulsory for all HGD344 students", completed: true },
+        { id: "hgd344-7", course: "HGD344", title: "PSA Written Report Submission", week: "Week 13", date: "2026-12-30", displayDate: "On/before 30/12/2026, 5:00 PM", category: "Group Project", weightage: "Report Rubric (100m)", notes: "6–10 pages, Times New Roman/Arial 12pt", completed: false },
+
+        // ICT200
+        { id: "ict200-1", course: "ICT200", title: "Group Project Proposal Submission", week: "Week 5", date: "2026-11-01", displayDate: "26/10 – 01/11/2026", category: "Group Project", weightage: "Milestone", notes: "Proposal Submission", completed: true },
+        { id: "ict200-2", course: "ICT200", title: "Lab Test (SQL - Topic 7)", week: "Week 10", date: "2026-12-06", displayDate: "30/11 – 06/12/2026", category: "Test", weightage: "20%", notes: "Individual SQL Lab Test", completed: true },
+        { id: "ict200-3", course: "ICT200", title: "Written Test (Topics 1–4)", week: "Week 12", date: "2026-12-20", displayDate: "14/12 – 20/12/2026", category: "Test", weightage: "20%", notes: "Individual Written Test", completed: false },
+        { id: "ict200-4", course: "ICT200", title: "Group Project Report Submission", week: "Week 13", date: "2027-01-03", displayDate: "28/12/2026 – 03/01/2027", category: "Group Project", weightage: "20%", notes: "Final Report Submission", completed: false },
+        { id: "ict200-5", course: "ICT200", title: "Group Project Presentation", week: "Week 14", date: "2027-01-04", displayDate: "Starting 04/01/2027", category: "Group Project", weightage: "Part of 20% Project", notes: "Report & Presentation Evaluation", completed: false },
+        { id: "ict200-6", course: "ICT200", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027", category: "Final Exam", weightage: "40%", notes: "Topics 1–6 (Part A 20m, Part B 60m, Part C 20m)", completed: false },
+
+        // ITT270
+        { id: "itt270-1", course: "ITT270", title: "Individual Assignment Release", week: "Week 3", date: "2026-10-18", displayDate: "12/10 – 18/10/2026", category: "Assignment", weightage: "20%", notes: "Lab 2 Logic Gates & Combinational Logic Circuit", completed: true },
+        { id: "itt270-2", course: "ITT270", title: "Test (Chapters 1–4)", week: "Week 6", date: "2026-11-08", displayDate: "02/11 – 08/11/2026", category: "Test", weightage: "20%", notes: "Chapters 1, 2, 3 & 4", completed: true },
+        { id: "itt270-3", course: "ITT270", title: "Release of Group Project (VBE)", week: "Week 7", date: "2026-11-15", displayDate: "09/11 – 15/11/2026", category: "Group Project", weightage: "20%", notes: "10% Report + 10% Presentation", completed: false },
+        { id: "itt270-4", course: "ITT270", title: "Lab 2: Arithmetic Circuits", week: "Week 8", date: "2026-11-22", displayDate: "16/11 – 22/11/2026", category: "Practical/Lab", weightage: "Lab", notes: "Parallel adder, subtractor & adder-subtractor circuit", completed: true },
+        { id: "itt270-5", course: "ITT270", title: "Group Project Presentation & Progress 3", week: "Week 14", date: "2027-01-10", displayDate: "04/01 – 10/01/2027", category: "Group Project", weightage: "10% Pres / 10% Rep", notes: "Group project presentation + Exit Survey & SUFO", completed: false },
+        { id: "itt270-6", course: "ITT270", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027", category: "Final Exam", weightage: "40%", notes: "Chapters 5, 6, 7, 8, 9 & 10", completed: false },
+
+        // LCC113
+        { id: "lcc113-1", course: "LCC113", title: "Reading Assessment", week: "Week 8", date: "2026-11-20", displayDate: "Week 8", category: "Test", weightage: "30%", notes: "F2F, 2 hours, Parts A, B & C, English-English dictionary allowed", completed: true },
+        { id: "lcc113-2", course: "LCC113", title: "Oral Assessment", week: "Week 11", date: "2026-12-18", displayDate: "Weeks 11 & 12", category: "Test", weightage: "30%", notes: "F2F, 30 mins (Task 1 Individual 10%, Task 2 Group Discussion 20%)", completed: false },
+        { id: "lcc113-3", course: "LCC113", title: "Writing Assessment (Common Test)", week: "Week 14", date: "2027-01-08", displayDate: "Week 14", category: "Test", weightage: "40%", notes: "F2F, 2 hours (Task 1 Email 15%, Task 2 Argumentative Essay 25%)", completed: false },
+
+        // MAT183
+        { id: "mat183-1", course: "MAT183", title: "Assessment 1: Individual Written Test", week: "Week 5", date: "2026-10-30", displayDate: "30/10/2026 (Fri)", category: "Test", weightage: "20%", notes: "Topics 1.2–2.2", completed: true },
+        { id: "mat183-2", course: "MAT183", title: "Assessment 2: Group Video Presentation", week: "Week 8", date: "2026-11-20", displayDate: "20/11/2026 (Fri, 11:59 PM)", category: "Group Project", weightage: "15%", notes: "Chapter 2", completed: true },
+        { id: "mat183-3", course: "MAT183", title: "Assessment 3: Individual Maple Lab Assignment", week: "Week 14", date: "2027-01-08", displayDate: "08/01/2027 (Fri, 11:59 PM)", category: "Assignment", weightage: "25%", notes: "Chapter 3", completed: false },
+        { id: "mat183-4", course: "MAT183", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027", category: "Final Exam", weightage: "40%", notes: "Chapters 2, 4 & 5, 2-Hour Physical", completed: false },
+
+        // MAT210
+        { id: "mat210-1", course: "MAT210", title: "Assessment 1: Quiz (Chapter 1)", week: "Week 4", date: "2026-10-23", displayDate: "19/10 – 23/10/2026", category: "Test", weightage: "10%", notes: "Chapter 1", completed: true },
+        { id: "mat210-2", course: "MAT210", title: "Assessment 2: Group Assignment", week: "Week 7", date: "2026-11-13", displayDate: "Weeks 6–7 (02/11 – 13/11/2026)", category: "Group Project", weightage: "15%", notes: "Chapter 2", completed: true },
+        { id: "mat210-3", course: "MAT210", title: "Assessment 3: Test (Chapters 3, 4 & 5)", week: "Week 11", date: "2026-12-11", displayDate: "07/12 – 11/12/2026", category: "Test", weightage: "25%", notes: "Chapters 3, 4 & 5", completed: true },
+        { id: "mat210-4", course: "MAT210", title: "Final Examination", week: "Final Exam", date: "2027-01-18", displayDate: "18/01 – 07/02/2027", category: "Final Exam", weightage: "50%", notes: "Chapters 3, 4, 5 & 6", completed: false }
+      ]
+    };
+
+    let state = {
+      data: loadData(),
+      view: "weekly",
+      courseFilter: "ALL",
+      categoryFilter: "ALL",
+      search: "",
+      pastCollapsed: true,
+      deleteArmedId: null,
+      resetArmed: false
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.courses) && Array.isArray(parsed.items)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn("Storage unavailable, using defaults.", e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.warn("Could not save to localStorage.", e);
+      }
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCourse(code) {
+      return state.data.courses.find(c => c.code === code) || { code, name: "", accent: "slate", status: "active" };
+    }
+
+    function getAccentHex(accent) {
+      return ACCENT_HEX[accent] || ACCENT_HEX.indigo;
+    }
+
+    function getStartOfToday() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    function parseLocalDate(yyyyMmDd) {
+      if (!yyyyMmDd) return new Date(2027, 0, 18);
+      const [y, m, d] = yyyyMmDd.split("-").map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    }
+
+    function getDaysDiff(dateStr) {
+      const target = parseLocalDate(dateStr);
+      const today = getStartOfToday();
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function getCountdownBadge(item) {
+      if (item.completed) return { text: "Completed", cls: "cd-past" };
+      const diff = getDaysDiff(item.date);
+      if (diff < 0) return { text: `${Math.abs(diff)}d ago`, cls: "cd-past" };
+      if (diff === 0) return { text: "Due Today", cls: "cd-urgent" };
+      if (diff === 1) return { text: "Tomorrow", cls: "cd-urgent" };
+      if (diff <= 5) return { text: `In ${diff} days`, cls: "cd-urgent" };
+      if (diff <= 14) return { text: `In ${diff} days`, cls: "cd-soon" };
+      return { text: `In ${diff} days`, cls: "cd-normal" };
+    }
+
+    function showToast(message) {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.innerHTML = `<span class="color-dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(10px)";
+        toast.style.transition = "all 0.3s ease";
+        setTimeout(() => toast.remove(), 320);
+      }, 2800);
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return state.data.items.filter(item => {
+        if (state.courseFilter !== "ALL" && item.course !== state.courseFilter) return false;
+        if (state.categoryFilter !== "ALL" && item.category !== state.categoryFilter) return false;
+        if (q) {
+          const course = getCourse(item.course);
+          const hay = `${item.course} ${course.name} ${item.title} ${item.week} ${item.notes} ${item.category} ${item.displayDate}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAll() {
+      renderHeroAndKpis();
+      renderFilters();
+      renderView();
+      attachGlassSheen();
+    }
+
+    function renderHeroAndKpis() {
+      const now = new Date();
+      document.getElementById("todayDateLabel").textContent = now.toLocaleDateString("en-MY", {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      });
+
+      const items = state.data.items;
+      const total = items.length;
+      const completed = items.filter(i => i.completed).length;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+
+      const upcomingItems = items
+        .filter(i => !i.completed && getDaysDiff(i.date) >= 0)
+        .sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+      const testsCount = items.filter(i => i.category === "Test" || i.category === "Final Exam").length;
+      const projectsCount = items.filter(i => i.category === "Group Project" || i.category === "Assignment").length;
+      const pendingSows = state.data.courses.filter(c => c.status === "pending").length;
+
+      document.getElementById("kpiProgressText").textContent = `${completed}/${total}`;
+      document.getElementById("kpiRingPct").textContent = `${pct}%`;
+      const circumference = 138.23;
+      document.getElementById("kpiRingCircle").style.strokeDashoffset = circumference - (pct / 100) * circumference;
+
+      document.getElementById("kpiUpcoming").textContent = upcomingItems.length;
+      document.getElementById("kpiTests").textContent = testsCount;
+      document.getElementById("kpiProjects").textContent = projectsCount;
+      document.getElementById("kpiPendingSows").textContent = pendingSows;
+
+      const next = upcomingItems[0];
+      const nextEl = document.getElementById("heroNextContent");
+      const cdBoxes = document.getElementById("heroCountdownBoxes");
+
+      if (!next) {
+        nextEl.innerHTML = `
+          <div class="hero-next-title">All Caught Up!</div>
+          <div class="hero-next-meta">No upcoming uncompleted assessments remaining. Add new SOW items anytime.</div>
+        `;
+        cdBoxes.innerHTML = "";
+        return;
+      }
+
+      const course = getCourse(next.course);
+      const hex = getAccentHex(course.accent);
+      nextEl.innerHTML = `
+        <div class="hero-next-meta" style="margin-bottom:6px;">
+          <span class="course-pill" style="background:${hex}25; color:${hex}; border-color:${hex}55;">${escapeHtml(next.course)}</span>
+          <span class="cat-pill">${escapeHtml(next.category)}</span>
+          ${next.weightage ? `<span class="weight-pill">${escapeHtml(next.weightage)}</span>` : ""}
+        </div>
+        <div class="hero-next-title">${escapeHtml(next.title)}</div>
+        <div class="hero-next-meta" style="margin-top:6px;">
+          <span>${escapeHtml(next.week)} · ${escapeHtml(next.displayDate || next.date)}</span>
+          ${next.notes ? `<span>• ${escapeHtml(next.notes)}</span>` : ""}
+        </div>
+      `;
+
+      const targetDate = parseLocalDate(next.date);
+      targetDate.setHours(23, 59, 59, 999);
+      const ms = Math.max(0, targetDate - now);
+      const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((ms / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((ms / (1000 * 60)) % 60);
+
+      cdBoxes.innerHTML = `
+        <div class="cd-unit"><span class="cd-val">${days}</span><span class="cd-lbl">Days</span></div>
+        <div class="cd-unit"><span class="cd-val">${hours}</span><span class="cd-lbl">Hours</span></div>
+        <div class="cd-unit"><span class="cd-val">${mins}</span><span class="cd-lbl">Mins</span></div>
+      `;
+    }
+
+    function renderFilters() {
+      const courseRow = document.getElementById("courseFilterRow");
+      const catRow = document.getElementById("categoryFilterRow");
+
+      let cHtml = `<button class="filter-pill ${state.courseFilter === "ALL" ? "active" : ""}" data-course-filter="ALL">All Courses</button>`;
+      state.data.courses.forEach(c => {
+        const hex = getAccentHex(c.accent);
+        const active = state.courseFilter === c.code ? "active" : "";
+        cHtml += `
+          <button class="filter-pill ${active}" data-course-filter="${escapeHtml(c.code)}">
+            <span class="color-dot" style="background:${hex};"></span>
+            ${escapeHtml(c.code)}
+          </button>`;
+      });
+      courseRow.innerHTML = cHtml;
+
+      const cats = ["ALL", "Test", "Group Project", "Practical/Lab", "Assignment", "Event", "Final Exam"];
+      catRow.innerHTML = cats.map(cat => `
+        <button class="filter-pill ${state.categoryFilter === cat ? "active" : ""}" data-cat-filter="${cat}">
+          ${cat === "ALL" ? "All Categories" : cat}
+        </button>
+      `).join("");
+    }
+
+    function renderItemRow(item) {
+      const course = getCourse(item.course);
+      const hex = getAccentHex(course.accent);
+      const cd = getCountdownBadge(item);
+
+      return `
+        <div class="item-row ${item.completed ? "completed" : ""}" data-id="${escapeHtml(item.id)}">
+          <div class="item-left">
+            <button class="check-btn ${item.completed ? "checked" : ""}" data-toggle-complete="${escapeHtml(item.id)}" aria-label="Toggle completed">
+              ${item.completed ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>` : ""}
+            </button>
+            <div class="item-body">
+              <div class="item-top-line">
+                <span class="course-pill" style="background:${hex}22; color:${hex}; border-color:${hex}44;">${escapeHtml(item.course)}</span>
+                <span class="cat-pill">${escapeHtml(item.category)}</span>
+                ${item.weightage ? `<span class="weight-pill">${escapeHtml(item.weightage)}</span>` : ""}
+              </div>
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              ${item.notes ? `<div class="item-notes">${escapeHtml(item.notes)}</div>` : ""}
+            </div>
+          </div>
+          <div class="item-right">
+            <span class="date-badge tabular">${escapeHtml(item.displayDate || item.date)}</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="countdown-tag tabular ${cd.cls}">${cd.text}</span>
+              <div class="item-actions">
+                <button class="icon-mini-btn" data-edit-item="${escapeHtml(item.id)}" title="Edit assessment">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderView() {
+      const stage = document.getElementById("viewStage");
+      const items = getFilteredItems();
+
+      if (state.view === "weekly") {
+        renderWeeklyView(stage, items);
+      } else if (state.view === "chronological") {
+        renderChronologicalView(stage, items);
+      } else if (state.view === "split") {
+        renderSplitView(stage, items);
+      } else if (state.view === "courses") {
+        renderCoursesView(stage, items);
+      }
+    }
+
+    function renderWeeklyView(stage, items) {
+      const today = getStartOfToday();
+      let html = "";
+      let delay = 0;
+
+      SEMESTER_WEEKS.forEach(wk => {
+        const wkItems = items
+          .filter(i => i.week === wk.key)
+          .sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+        const start = parseLocalDate(wk.start);
+        const end = parseLocalDate(wk.end);
+        const isCurrent = today >= start && today <= end;
+
+        if (wk.isBreak) {
+          html += `
+            <div class="glass break-banner stagger-in" style="animation-delay:${delay}ms;">
+              <div class="week-title-wrap">
+                <span class="week-title">${wk.label}</span>
+                <span class="week-range tabular">${wk.range}</span>
+                ${isCurrent ? `<span class="current-week-badge">Current Week</span>` : ""}
+              </div>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Academic Break</span>
+            </div>`;
+          delay += 30;
+          return;
+        }
+
+        if (wkItems.length === 0 && !isCurrent) return;
+
+        html += `
+          <div class="glass glass-interactive week-card ${isCurrent ? "is-current-week" : ""} stagger-in" style="animation-delay:${delay}ms;">
+            <div class="week-header">
+              <div class="week-title-wrap">
+                <h3 class="week-title">${wk.label}</h3>
+                <span class="week-range tabular">${wk.range}</span>
+                ${isCurrent ? `<span class="current-week-badge">Current Week</span>` : ""}
+              </div>
+              <span style="font-size:0.78rem; color:var(--text-secondary); font-weight:600;">${wkItems.length} item${wkItems.length === 1 ? "" : "s"}</span>
+            </div>
+            <div class="item-list">
+              ${wkItems.length ? wkItems.map(renderItemRow).join("") : `<div style="font-size:0.84rem; color:var(--text-muted); padding:6px 0;">No assessments scheduled for this week under current filters.</div>`}
+            </div>
+          </div>`;
+        delay += 35;
+      });
+
+      stage.innerHTML = html || `<div class="glass empty-state">No assessments match your current search or filters.</div>`;
+    }
+
+    function renderChronologicalView(stage, items) {
+      const sorted = [...items].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+      const upcoming = sorted.filter(i => !i.completed && i.category !== "Final Exam" && getDaysDiff(i.date) >= 0);
+      const finals = sorted.filter(i => !i.completed && i.category === "Final Exam");
+      const pastOrDone = sorted.filter(i => i.completed || (i.category !== "Final Exam" && getDaysDiff(i.date) < 0));
+
+      stage.innerHTML = `
+        <div class="glass glass-interactive week-card stagger-in">
+          <div class="week-header">
+            <h3 class="week-title">Upcoming &amp; Ongoing</h3>
+            <span class="week-range tabular">${upcoming.length} items</span>
+          </div>
+          <div class="item-list">
+            ${upcoming.length ? upcoming.map(renderItemRow).join("") : `<div style="font-size:0.86rem; color:var(--text-muted); padding:8px 0;">No upcoming coursework assessments found.</div>`}
+          </div>
+        </div>
+
+        <div class="glass glass-interactive week-card stagger-in" style="animation-delay:60ms;">
+          <div class="week-header">
+            <h3 class="week-title">Final Examinations (Week 14 &amp; Exam Period)</h3>
+            <span class="week-range tabular">${finals.length} exams</span>
+          </div>
+          <div class="item-list">
+            ${finals.length ? finals.map(renderItemRow).join("") : `<div style="font-size:0.86rem; color:var(--text-muted); padding:8px 0;">No final exams match current filters.</div>`}
+          </div>
+        </div>
+
+        <div class="glass stagger-in" style="animation-delay:120ms;">
+          <button class="collapse-toggle" id="btnTogglePast">
+            <span>Completed &amp; Past Assessments (${pastOrDone.length})</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="transform:rotate(${state.pastCollapsed ? "0deg" : "180deg"}); transition:transform 0.3s ease;"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          ${!state.pastCollapsed ? `
+            <div class="collapse-body">
+              <div class="item-list">
+                ${pastOrDone.length ? pastOrDone.map(renderItemRow).join("") : `<div style="font-size:0.84rem; color:var(--text-muted);">None yet.</div>`}
+              </div>
+            </div>` : ""}
+        </div>
+      `;
+
+      document.getElementById("btnTogglePast")?.addEventListener("click", () => {
+        state.pastCollapsed = !state.pastCollapsed;
+        renderView();
+      });
+    }
+
+    function renderSplitView(stage, items) {
+      const sorted = [...items].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+      const tests = sorted.filter(i => ["Test", "Final Exam", "Practical/Lab"].includes(i.category));
+      const projects = sorted.filter(i => ["Group Project", "Assignment", "Event"].includes(i.category));
+
+      stage.innerHTML = `
+        <div class="split-grid">
+          <div class="glass glass-interactive column-card stagger-in">
+            <div class="col-header">
+              <h3 class="col-title">
+                <span class="color-dot" style="background:#a78bfa; width:10px; height:10px;"></span>
+                Tests, Labs &amp; Final Exams
+              </h3>
+              <span class="week-range tabular">${tests.length}</span>
+            </div>
+            <div class="item-list">
+              ${tests.length ? tests.map(renderItemRow).join("") : `<div class="empty-state">No tests match current filters.</div>`}
+            </div>
+          </div>
+
+          <div class="glass glass-interactive column-card stagger-in" style="animation-delay:70ms;">
+            <div class="col-header">
+              <h3 class="col-title">
+                <span class="color-dot" style="background:#fb7185; width:10px; height:10px;"></span>
+                Group Projects, Assignments &amp; Events
+              </h3>
+              <span class="week-range tabular">${projects.length}</span>
+            </div>
+            <div class="item-list">
+              ${projects.length ? projects.map(renderItemRow).join("") : `<div class="empty-state">No projects match current filters.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCoursesView(stage, items) {
+      const courses = state.data.courses.filter(c => state.courseFilter === "ALL" || c.code === state.courseFilter);
+
+      let html = `<div class="courses-grid">`;
+      courses.forEach((course, idx) => {
+        const hex = getAccentHex(course.accent);
+        const cItems = items
+          .filter(i => i.course === course.code)
+          .sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+        const isPending = course.status === "pending" && cItems.length === 0;
+
+        let totalPct = 0;
+        const segs = cItems.map(i => {
+          const m = String(i.weightage || "").match(/(\d+)\s*%/);
+          const val = m ? parseInt(m[1], 10) : 0;
+          totalPct += val;
+          return { val, completed: i.completed };
+        }).filter(s => s.val > 0);
+
+        html += `
+          <div class="glass glass-interactive course-card ${isPending ? "pending" : ""} stagger-in" style="animation-delay:${idx * 35}ms;">
+            <div class="course-head">
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="color-dot" style="background:${hex}; width:10px; height:10px; box-shadow:0 0 10px ${hex};"></span>
+                  <span class="course-code-lg">${escapeHtml(course.code)}</span>
+                </div>
+                <div class="course-name">${escapeHtml(course.name)}</div>
+                ${course.lecturer ? `<div class="course-lecturer">Lecturer: ${escapeHtml(course.lecturer)}</div>` : ""}
+              </div>
+              <button class="btn" style="padding:6px 11px; font-size:0.75rem;" data-open-sow-for="${escapeHtml(course.code)}">
+                ${isPending ? "+ Insert SOW" : "Edit SOW"}
+              </button>
+            </div>
+
+            ${segs.length ? `
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:0.74rem; color:var(--text-secondary); margin-bottom:5px;">
+                  <span>Weightage Breakdown</span>
+                  <span class="tabular">${cItems.filter(i=>i.completed).length}/${cItems.length} done</span>
+                </div>
+                <div class="weight-bar-track">
+                  ${segs.map(s => `<div class="weight-bar-seg" style="width:${(s.val / Math.max(totalPct, 100)) * 100}%; background:${hex}; opacity:${s.completed ? 1 : 0.45};"></div>`).join("")}
+                </div>
+              </div>` : ""}
+
+            ${isPending ? `
+              <div class="pending-prompt">
+                <div style="font-size:0.84rem; color:var(--text-secondary);">No SOW uploaded for <strong>${escapeHtml(course.code)}</strong> yet.</div>
+                <button class="btn btn-primary" style="font-size:0.78rem; padding:7px 14px;" data-open-sow-for="${escapeHtml(course.code)}">+ Insert SOW Now</button>
+              </div>
+            ` : `
+              <div class="item-list">
+                ${cItems.length ? cItems.map(renderItemRow).join("") : `<div style="font-size:0.82rem; color:var(--text-muted);">No items match current filters.</div>`}
+              </div>
+            `}
+          </div>`;
+      });
+      html += `</div>`;
+      stage.innerHTML = html;
+    }
+
+    function attachGlassSheen() {
+      document.querySelectorAll(".glass-interactive").forEach(el => {
+        if (el.dataset.sheenBound) return;
+        el.dataset.sheenBound = "1";
+        el.addEventListener("mousemove", e => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+          el.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+        });
+      });
+    }
+
+    function updateNavPill() {
+      const nav = document.getElementById("viewSwitcher");
+      const activeBtn = nav.querySelector(".seg-btn.active");
+      const indicator = document.getElementById("navPillIndicator");
+      if (!activeBtn || !indicator) return;
+      indicator.style.width = `${activeBtn.offsetWidth}px`;
+      indicator.style.transform = `translateX(${activeBtn.offsetLeft - 5}px)`;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+      state.deleteArmedId = null;
+      state.resetArmed = false;
+      const resetBtn = document.getElementById("btnResetDefaults");
+      if (resetBtn) resetBtn.textContent = "Reset to Default UiTM 20264 Data";
+    }
+
+    function populateWeekSelect(selectEl) {
+      selectEl.innerHTML = SEMESTER_WEEKS.filter(w => !w.isBreak)
+        .map(w => `<option value="${w.key}">${w.label} (${w.range})</option>`)
+        .join("");
+    }
+
+    function populateCourseSelect(selectEl, includeNewOption = false) {
+      let html = includeNewOption ? `<option value="__NEW__">+ Create New Course</option>` : "";
+      html += state.data.courses.map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.name)}</option>`).join("");
+      selectEl.innerHTML = html;
+    }
+
+    function openAddOrEditItem(itemId = null) {
+      const form = document.getElementById("itemForm");
+      form.reset();
+      populateCourseSelect(document.getElementById("itemCourse"));
+      populateWeekSelect(document.getElementById("itemWeek"));
+
+      const delWrap = document.getElementById("deleteItemWrap");
+      const delBtn = document.getElementById("btnDeleteItem");
+      state.deleteArmedId = null;
+      delBtn.textContent = "Delete";
+
+      if (itemId) {
+        const item = state.data.items.find(i => i.id === itemId);
+        if (!item) return;
+        document.getElementById("itemModalTitle").textContent = "Edit Assessment";
+        document.getElementById("itemId").value = item.id;
+        document.getElementById("itemCourse").value = item.course;
+        document.getElementById("itemCategory").value = item.category;
+        document.getElementById("itemTitle").value = item.title;
+        document.getElementById("itemWeek").value = item.week;
+        document.getElementById("itemDate").value = item.date;
+        document.getElementById("itemDisplayDate").value = item.displayDate || "";
+        document.getElementById("itemWeightage").value = item.weightage || "";
+        document.getElementById("itemNotes").value = item.notes || "";
+        delWrap.style.display = "block";
+      } else {
+        document.getElementById("itemModalTitle").textContent = "Add Assessment";
+        document.getElementById("itemId").value = "";
+        document.getElementById("itemDate").value = new Date().toISOString().slice(0, 10);
+        delWrap.style.display = "none";
+      }
+      openModal("itemModal");
+    }
+
+    function openSowModal(preselectCourseCode = null, defaultTab = "course") {
+      populateCourseSelect(document.getElementById("courseSelectExisting"), true);
+      populateCourseSelect(document.getElementById("bulkCourseSelect"), false);
+
+      if (preselectCourseCode) {
+        document.getElementById("courseSelectExisting").value = preselectCourseCode;
+        document.getElementById("bulkCourseSelect").value = preselectCourseCode;
+      } else {
+        document.getElementById("courseSelectExisting").value = "__NEW__";
+      }
+      syncCourseFormFromSelect();
+      switchSowTab(defaultTab);
+      initBulkRows();
+      openModal("sowModal");
+    }
+
+    function syncCourseFormFromSelect() {
+      const val = document.getElementById("courseSelectExisting").value;
+      if (val === "__NEW__") {
+        document.getElementById("courseCodeInput").value = "";
+        document.getElementById("courseCodeInput").readOnly = false;
+        document.getElementById("courseNameInput").value = "";
+        document.getElementById("courseLecturerInput").value = "";
+        document.getElementById("courseAccentInput").value = "teal";
+        document.getElementById("courseStatusInput").value = "active";
+      } else {
+        const c = getCourse(val);
+        document.getElementById("courseCodeInput").value = c.code;
+        document.getElementById("courseCodeInput").readOnly = true;
+        document.getElementById("courseNameInput").value = c.name === "Pending SOW Upload" ? "" : c.name;
+        document.getElementById("courseLecturerInput").value = c.lecturer || "";
+        document.getElementById("courseAccentInput").value = c.accent || "indigo";
+        document.getElementById("courseStatusInput").value = c.status || "active";
+      }
+    }
+
+    function switchSowTab(tab) {
+      document.querySelectorAll("[data-sow-tab]").forEach(b => b.classList.toggle("active", b.dataset.sowTab === tab));
+      document.getElementById("sowTabCourse").style.display = tab === "course" ? "block" : "none";
+      document.getElementById("sowTabBulk").style.display = tab === "bulk" ? "block" : "none";
+    }
+
+    function createBulkRowHtml() {
+      const weekOpts = SEMESTER_WEEKS.filter(w => !w.isBreak)
+        .map(w => `<option value="${w.key}">${w.key}</option>`).join("");
+      return `
+        <div class="bulk-row">
+          <input type="text" class="form-control bulk-title" placeholder="Assessment title" />
+          <select class="form-control bulk-week">${weekOpts}</select>
+          <input type="date" class="form-control bulk-date" value="2026-12-18" />
+          <select class="form-control bulk-cat">
+            <option value="Test">Test</option>
+            <option value="Group Project">Group Project</option>
+            <option value="Practical/Lab">Practical/Lab</option>
+            <option value="Assignment">Assignment</option>
+            <option value="Event">Event</option>
+            <option value="Final Exam">Final Exam</option>
+          </select>
+          <input type="text" class="form-control bulk-weight" placeholder="20%" />
+          <button type="button" class="icon-mini-btn bulk-remove" title="Remove row">✕</button>
+        </div>
+      `;
+    }
+
+    function initBulkRows() {
+      const container = document.getElementById("bulkRowsContainer");
+      container.innerHTML = createBulkRowHtml() + createBulkRowHtml();
+      document.getElementById("bulkQuickPaste").value = "";
+    }
+
+    function bindEvents() {
+      document.getElementById("btnToggleTheme").addEventListener("click", () => {
+        const html = document.documentElement;
+        const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        html.setAttribute("data-theme", next);
+        try { localStorage.setItem("uitm_sow_theme", next); } catch (e) {}
+        showToast(next === "dark" ? "Twilight Liquid Glass" : "Frosted Daylight Glass");
+      });
+
+      document.getElementById("viewSwitcher").addEventListener("click", e => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.view = btn.dataset.view;
+        updateNavPill();
+        renderView();
+        attachGlassSheen();
+      });
+
+      window.addEventListener("resize", updateNavPill);
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        state.search = e.target.value;
+        renderView();
+        attachGlassSheen();
+      });
+
+      document.getElementById("courseFilterRow").addEventListener("click", e => {
+        const pill = e.target.closest("[data-course-filter]");
+        if (!pill) return;
+        state.courseFilter = pill.dataset.courseFilter;
+        renderFilters();
+        renderView();
+        attachGlassSheen();
+      });
+
+      document.getElementById("categoryFilterRow").addEventListener("click", e => {
+        const pill = e.target.closest("[data-cat-filter]");
+        if (!pill) return;
+        state.categoryFilter = pill.dataset.catFilter;
+        renderFilters();
+        renderView();
+        attachGlassSheen();
+      });
+
+      document.getElementById("viewStage").addEventListener("click", e => {
+        const checkBtn = e.target.closest("[data-toggle-complete]");
+        if (checkBtn) {
+          const item = state.data.items.find(i => i.id === checkBtn.dataset.toggleComplete);
+          if (item) {
+            item.completed = !item.completed;
+            saveData();
+            renderAll();
+            showToast(item.completed ? `Completed: ${item.title}` : `Reopened: ${item.title}`);
+          }
+          return;
+        }
+
+        const editBtn = e.target.closest("[data-edit-item]");
+        if (editBtn) {
+          openAddOrEditItem(editBtn.dataset.editItem);
+          return;
+        }
+
+        const sowBtn = e.target.closest("[data-open-sow-for]");
+        if (sowBtn) {
+          const code = sowBtn.dataset.openSowFor;
+          const course = getCourse(code);
+          openSowModal(code, course.status === "pending" ? "bulk" : "course");
+        }
+      });
+
+      document.getElementById("btnOpenAddItem").addEventListener("click", () => openAddOrEditItem(null));
+      document.getElementById("btnOpenSowModal").addEventListener("click", () => openSowModal(null, "course"));
+      document.getElementById("btnOpenDataModal").addEventListener("click", () => openModal("dataModal"));
+
+      document.querySelectorAll("[data-close-modal]").forEach(btn => {
+        btn.addEventListener("click", () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll(".modal-overlay").forEach(overlay => {
+        overlay.addEventListener("click", e => {
+          if (e.target === overlay) closeModal(overlay.id);
+        });
+      });
+
+      document.getElementById("itemForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const id = document.getElementById("itemId").value;
+        const courseCode = document.getElementById("itemCourse").value;
+        const payload = {
+          id: id || `item-${Date.now()}`,
+          course: courseCode,
+          category: document.getElementById("itemCategory").value,
+          title: document.getElementById("itemTitle").value.trim(),
+          week: document.getElementById("itemWeek").value,
+          date: document.getElementById("itemDate").value,
+          displayDate: document.getElementById("itemDisplayDate").value.trim() || document.getElementById("itemDate").value,
+          weightage: document.getElementById("itemWeightage").value.trim(),
+          notes: document.getElementById("itemNotes").value.trim(),
+          completed: false
+        };
+
+        if (id) {
+          const idx = state.data.items.findIndex(i => i.id === id);
+          if (idx !== -1) {
+            payload.completed = state.data.items[idx].completed;
+            state.data.items[idx] = payload;
+          }
+          showToast("Assessment updated");
+        } else {
+          state.data.items.push(payload);
+          const c = state.data.courses.find(c => c.code === courseCode);
+          if (c && c.status === "pending") c.status = "active";
+          showToast("Assessment added");
+        }
+
+        saveData();
+        closeModal("itemModal");
+        renderAll();
+      });
+
+      document.getElementById("btnDeleteItem").addEventListener("click", () => {
+        const id = document.getElementById("itemId").value;
+        if (!id) return;
+        const btn = document.getElementById("btnDeleteItem");
+        if (state.deleteArmedId !== id) {
+          state.deleteArmedId = id;
+          btn.textContent = "Click again to confirm";
+          return;
+        }
+        state.data.items = state.data.items.filter(i => i.id !== id);
+        saveData();
+        closeModal("itemModal");
+        renderAll();
+        showToast("Assessment deleted");
+      });
+
+      document.querySelectorAll("[data-sow-tab]").forEach(btn => {
+        btn.addEventListener("click", () => switchSowTab(btn.dataset.sowTab));
+      });
+      document.getElementById("courseSelectExisting").addEventListener("change", syncCourseFormFromSelect);
+
+      document.getElementById("courseForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const code = document.getElementById("courseCodeInput").value.trim();
+        if (!code) return;
+        const existing = state.data.courses.find(c => c.code.toLowerCase() === code.toLowerCase());
+        const updated = {
+          code: existing ? existing.code : code.toUpperCase(),
+          name: document.getElementById("courseNameInput").value.trim() || "Untitled Course",
+          lecturer: document.getElementById("courseLecturerInput").value.trim(),
+          accent: document.getElementById("courseAccentInput").value,
+          status: document.getElementById("courseStatusInput").value
+        };
+
+        if (existing) {
+          Object.assign(existing, updated);
+          showToast(`Updated ${existing.code}`);
+        } else {
+          state.data.courses.push(updated);
+          showToast(`Added course ${updated.code}`);
+        }
+        saveData();
+        populateCourseSelect(document.getElementById("courseSelectExisting"), true);
+        populateCourseSelect(document.getElementById("bulkCourseSelect"), false);
+        document.getElementById("bulkCourseSelect").value = updated.code;
+        renderAll();
+      });
+
+      document.getElementById("btnAddBulkRow").addEventListener("click", () => {
+        document.getElementById("bulkRowsContainer").insertAdjacentHTML("beforeend", createBulkRowHtml());
+      });
+
+      document.getElementById("bulkRowsContainer").addEventListener("click", e => {
+        if (e.target.classList.contains("bulk-remove")) {
+          e.target.closest(".bulk-row")?.remove();
+        }
+      });
+
+      document.getElementById("btnSaveBulkSow").addEventListener("click", () => {
+        const courseCode = document.getElementById("bulkCourseSelect").value;
+        let added = 0;
+
+        document.querySelectorAll("#bulkRowsContainer .bulk-row").forEach(row => {
+          const title = row.querySelector(".bulk-title").value.trim();
+          if (!title) return;
+          const date = row.querySelector(".bulk-date").value || "2026-12-18";
+          state.data.items.push({
+            id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            course: courseCode,
+            title,
+            week: row.querySelector(".bulk-week").value,
+            date,
+            displayDate: date,
+            category: row.querySelector(".bulk-cat").value,
+            weightage: row.querySelector(".bulk-weight").value.trim(),
+            notes: "",
+            completed: false
+          });
+          added++;
+        });
+
+        const pasted = document.getElementById("bulkQuickPaste").value.trim();
+        if (pasted) {
+          pasted.split("\n").forEach(line => {
+            const parts = line.split("|").map(s => s.trim());
+            if (!parts[0]) return;
+            const date = parts[2] || "2026-12-18";
+            state.data.items.push({
+              id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              course: courseCode,
+              title: parts[0],
+              week: parts[1] || "Week 10",
+              date,
+              displayDate: date,
+              category: parts[3] || "Test",
+              weightage: parts[4] || "",
+              notes: parts[5] || "",
+              completed: false
+            });
+            added++;
+          });
+        }
+
+        if (added > 0) {
+          const c = state.data.courses.find(c => c.code === courseCode);
+          if (c) c.status = "active";
+          saveData();
+          closeModal("sowModal");
+          renderAll();
+          showToast(`Imported ${added} SOW item${added > 1 ? "s" : ""} to ${courseCode}`);
+        } else {
+          showToast("Enter at least one assessment title to import");
+        }
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state.data, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "uitm-20264-sow-backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Backup downloaded");
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.courses) && Array.isArray(parsed.items)) {
+              state.data = parsed;
+              saveData();
+              closeModal("dataModal");
+              renderAll();
+              showToast("Schedule imported successfully");
+            } else {
+              showToast("Invalid backup file format");
+            }
+          } catch {
+            showToast("Could not read JSON file");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnResetDefaults").addEventListener("click", () => {
+        const btn = document.getElementById("btnResetDefaults");
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          btn.textContent = "Click again to confirm reset";
+          return;
+        }
+        state.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        saveData();
+        closeModal("dataModal");
+        renderAll();
+        showToast("Reset to default UiTM 20264 schedule");
+      });
+    }
+
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem("uitm_sow_theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        }
+      } catch (e) {}
+      bindEvents();
+      renderAll();
+      requestAnimationFrame(updateNavPill);
+      setInterval(renderHeroAndKpis, 60000);
+    })();
+  </script>
+</body>
+</html>
